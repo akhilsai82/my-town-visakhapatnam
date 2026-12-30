@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="An illustrated, geographically grounded 3D map of Visakhapatnam." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 4 29 16 16 28 3 16Z' fill='%238cc0bf' stroke='%231e1e1e' stroke-width='2'/><path d='M16 4 16 28 3 16Z' fill='%23f3ede0' stroke='%231e1e1e' stroke-width='2'/></svg>" />
+    <title>MY Town — Visakhapatnam</title>
+    <script>
+      // The build moves the main script up here, so listen for a failed download from the very start
+      window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { window.__scriptFailed = true; if (window.__boot) window.__boot.stuck('Part of the site could not be downloaded.'); } }, true);
+    </script>
+    <style>
+      /* Inline, so the loading screen never waits for a stylesheet */
+      #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: #f3f0e4; color: #252821; font: 500 17px/1.45 'Inter Variable', 'Helvetica Neue', Arial, sans-serif; text-align: center; transition: opacity .7s, visibility .7s; }
+      #splash.done { opacity: 0; visibility: hidden; }
+      #splash svg { display: block; width: min(300px, 70vw); margin: 0 auto 22px; overflow: visible; }
+      #splash .line { fill: none; stroke: #55584b; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .8s ease-out; }
+      #splash p { margin: 0 0 6px; }
+      #splash .help { max-width: 380px; margin: 18px auto 0; font-size: 15px; }
+      #splash .help a { display: inline-block; margin: 14px 5px 0; padding: 10px 18px; border-radius: 99px; background: #252821; color: #fbf8ee; font-weight: 600; text-decoration: none; }
+      #splash .help a + a { background: #fbf8ee; color: #252821; box-shadow: inset 0 0 0 1px #cfc6b2; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="splash" role="status">
+      <div>
+        <svg aria-hidden="true" viewBox="0 0 300 120">
+          <path d="M0 96c50-6 84-4 118-16 40-14 52-44 88-52 34-8 58-2 94-14V120H0z" fill="#e8e4ce" /><path d="M0 104c60-8 96 0 136-14 44-16 60-42 96-50 26-6 44-2 68-10V120H0z" fill="#8cc6c8" />
+          <path class="line" pathLength="100" d="M0 104c60-8 96 0 136-14 44-16 60-42 96-50 26-6 44-2 68-10" />
+        </svg>
+        <p id="splash-text">Opening the map</p>
+        <div id="splash-help" class="help" hidden>
+          <p id="splash-why">This is taking longer than usual.</p>
+          <a href="" onclick="location.reload();return false">Reload</a><a href="?map=simple">Open the simple map</a>
+        </div>
+        <noscript><p>This map needs JavaScript. Turn it on in your browser settings and reload the page.</p></noscript>
+      </div>
+    </div>
+    <script>
+      // Watches over loading, and offers a way out if anything stalls. No dependencies on purpose.
+      (function () {
+        var box = document.getElementById('splash'), line = box.querySelector('.line'), done = false, waited = 0, limit = 15;
+        var help = function (why) { if (done) return; if (why) document.getElementById('splash-why').textContent = why; document.getElementById('splash-help').hidden = false; };
+        window.__boot = {
+          step: function (text, share) { document.getElementById('splash-text').textContent = text; line.style.strokeDashoffset = 100 - share * 100; },
+          ready: function () { if (done) return; done = true; clearInterval(timer); line.style.strokeDashoffset = 0; box.classList.add('done'); setTimeout(function () { box.remove(); }, 900); },
+          stuck: help
+        };
+        if (window.__scriptFailed) help('Part of the site could not be downloaded.');
+        // Counts only while the page is visible: browsers pause drawing in background tabs
+        var timer = setInterval(function () { if (!document.hidden && ++waited >= limit) help(); }, 1000);
+        window.addEventListener('vite:preloadError', function () { help('Part of the site could not be downloaded.'); });
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
