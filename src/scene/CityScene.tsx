@@ -11,8 +11,10 @@ import { CameraRig } from './CameraRig';
 import { Greenery } from './Greenery';
 import { People } from './People';
 import { Roads } from './Roads';
+import { StreetLamps } from './StreetLamps';
 import { Terrain } from './Terrain';
 import { Town } from './Town';
+import { Weather } from './Weather';
 import { picker, Vehicles } from './Vehicles';
 
 /** Lifts the loading screen once real frames have been drawn, and notes when that was. */
@@ -51,9 +53,11 @@ export function CityScene() {
       <Roads />
       <Greenery />
       <Town />
+      <StreetLamps />
       <Landmarks />
       <Vehicles />
       <People />
+      <Weather />
       <PinProjector />
       <PartProjector />
       <FirstFrames />

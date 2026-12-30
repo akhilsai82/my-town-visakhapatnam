@@ -6,12 +6,12 @@ import { SITES } from '../data/sites';
 import { seeded } from '../ink/InkBuilder';
 import type { BuildFn } from '../ink/InkModel';
 import { Stamp, blobs } from '../ink/instances';
-import { inkHullMat, poolMat } from '../ink/materials';
+import { inkHullMat } from '../ink/materials';
 import { palm, umbrella } from '../ink/props';
 import { useTown } from '../store';
-import { COAST, COVER, EDGES, coverAt, heightAt, lakeAt, seaAt, walk } from '../world/geo';
+import { COAST, COVER, coverAt, heightAt, lakeAt, seaAt, walk } from '../world/geo';
 import { project } from '../world/projection';
-import { Coverage, INFILL_ZOOM, farness, roadScale, treeScale, view } from '../world/view';
+import { Coverage, INFILL_ZOOM, farness, treeScale, view } from '../world/view';
 
 /** Trees are planted on the fly wherever the land cover calls for them, so the whole district costs nothing to store. */
 const GREENS = ['#86a65f', '#769a55', '#93b06c', '#6b8f4d', '#7f9f5b', '#9bb673'].map((c) => new THREE.Color(c));
@@ -29,7 +29,7 @@ const crown = (() => {
   for (let i = 0; i < p.count; i += 3) if (p.getY(i) + p.getY(i + 1) + p.getY(i + 2) > -1.1) for (let k = i; k < i + 3; k++) { pos.push(p.getX(k), p.getY(k) * 0.86, p.getZ(k)); nor.push(n.getX(k), n.getY(k), n.getZ(k)); }
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
 })();
-const sites = SITES.map((s) => ({ x: project(s.lat, s.lon)[0], z: project(s.lat, s.lon)[1], size: LANDMARKS.find((l) => l.id === s.id)?.size, reach: s.reach ?? 0, clear: s.clear, r: 0 }));
+const sites = SITES.map((s) => ({ id: s.id, x: project(s.lat, s.lon)[0], z: project(s.lat, s.lon)[1], size: LANDMARKS.find((l) => l.id === s.id)?.size, reach: s.reach ?? 0, clear: s.clear, r: 0 }));
 
 /** Palms and parasols along the real shore, wherever it is sand rather than cliff or dock. */
 const BEACH = (() => {
@@ -47,11 +47,10 @@ const BEACH = (() => {
     if (rnd() < (crowd ? 0.85 : 0.35)) { const [x, z] = spot(0.75 + rnd() * 0.4); palms.push([x, z, 0.8 + rnd() * 0.5, rnd() * 6.3]); }
     if (crowd && rnd() < 0.75) { const [x, z] = spot(0.28 + rnd() * 0.3); shades.push([x, z, 0.8 + rnd() * 0.3, Math.floor(rnd() * 3)]); }
   }
-  return { palms, shades, rocks };
+  // Keep them from standing in front of the landmarks that are right on the shore
+  const open = sites.filter((s) => ['rk-beach', 'kursura', 'victory', 'harrier', 'ross-hill'].includes(s.id)).map((s) => [s.x, s.z, s.clear * 0.95]), away = ([x, z]: number[]) => open.every(([ox, oz, r]) => Math.hypot(x - ox, z - oz) > r);
+  return { palms: palms.filter(away), shades: shades.filter(away), rocks };
 })();
-
-/** Street lamps: every few hundred metres on main roads, closer together in the city. */
-const LAMPS = EDGES.filter((e) => e.cls < 3).flatMap((e) => walk(e.line, e.oneway ? 3.2 : 2.1).map((p) => [p.x, heightAt(p.x, p.z) + 0.12, p.z] as const));
 
 export function Greenery() {
   const low = useTown((s) => s.quality === 'low');
@@ -62,16 +61,13 @@ export function Greenery() {
     leaves.receiveShadow = true;
     const rocks = blobs(new THREE.DodecahedronGeometry(1), undefined, BEACH.rocks.length);
     rocks.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(BEACH.rocks.length * 3), 3);
-    const lampGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const lamps = blobs(lampGeo, poolMat, LAMPS.length);
-    lamps.renderOrder = 5;
-    return { leaves, lines, rocks, lamps, palms: new Stamp(COCONUT, BEACH.palms.length, { strokes: false, shadow: true }), shades: PARASOLS.map((p) => new Stamp(p, BEACH.shades.length, { strokes: false })), cover: new Coverage() };
+    return { leaves, lines, rocks, palms: new Stamp(COCONUT, BEACH.palms.length, { strokes: false, shadow: true }), shades: PARASOLS.map((p) => new Stamp(p, BEACH.shades.length, { strokes: false })), cover: new Coverage() };
   }, []);
   useEffect(() => { kit.leaves.castShadow = !low; }, [kit, low]);
-  useEffect(() => () => { kit.palms.dispose(); kit.shades.forEach((s) => s.dispose()); kit.leaves.dispose(); kit.lines.dispose(); kit.rocks.dispose(); kit.lamps.dispose(); }, [kit]);
+  useEffect(() => () => { kit.palms.dispose(); kit.shades.forEach((s) => s.dispose()); kit.leaves.dispose(); kit.lines.dispose(); kit.rocks.dispose(); }, [kit]);
 
   useFrame(() => {
-    const { cover, leaves, lines, rocks, lamps, palms, shades } = kit;
+    const { cover, leaves, lines, rocks, palms, shades } = kit;
     if (!cover.stale()) return;
     const k = treeScale(view.zoom), close = view.zoom > INFILL_ZOOM, A = leaves.instanceMatrix.array as Float32Array, B = lines.instanceMatrix.array as Float32Array, C = leaves.instanceColor!.array as Float32Array;
     const rim = 0.55 / view.zoom + 0.012; // ink thickness, about half a pixel when far away
@@ -114,14 +110,10 @@ export function Greenery() {
     const RA = rocks.instanceMatrix.array as Float32Array, RC = rocks.instanceColor!.array as Float32Array;
     for (const [x, z, s, a] of BEACH.rocks) if (cover.has(x, z)) { put(RA, r, x, 0, z, s * q, s * q * 0.8, a); rockTone[r % 2].toArray(RC, r * 3); r++; }
     rocks.count = r; rocks.instanceMatrix.needsUpdate = true; rocks.instanceColor!.needsUpdate = true;
-    let l = 0;
-    const LA = lamps.instanceMatrix.array as Float32Array, glow = 1.35 * roadScale(view.zoom);
-    for (const [x, y, z] of LAMPS) if (cover.has(x, z)) put(LA, l++, x, y, z, glow, 1, 0);
-    lamps.count = l; lamps.instanceMatrix.needsUpdate = true;
   });
   return (
     <group dispose={null}>
-      {[kit.leaves, kit.lines, kit.rocks, kit.lamps, kit.palms.group, ...kit.shades.map((s) => s.group)].map((o, i) => <primitive key={i} object={o} />)}
+      {[kit.leaves, kit.lines, kit.rocks, kit.palms.group, ...kit.shades.map((s) => s.group)].map((o, i) => <primitive key={i} object={o} />)}
     </group>
   );
 }

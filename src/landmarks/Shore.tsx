@@ -1,8 +1,11 @@
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { InkModel } from '../ink/InkModel';
 import { LIT, type InkBuilder } from '../ink/InkBuilder';
 import { bush, palm, tree, umbrella } from '../ink/props';
 import { smooth, strip } from '../ink/strip';
+import { AfterDark, Beam } from './Glow';
 import { Landmark, sketch } from './Landmark';
 
 /** The small coastal landmarks: Sagar Nagar, Tenneti Park, VMRDA Park, Ross Hill Church, the lighthouse. */
@@ -93,38 +96,6 @@ function buildPark(b: InkBuilder) {
   b.at(kx, 0.05, kz, () => { b.box(1.5, 0.45, 0.8, 0, 0, 0, '#f0dfba'); b.gable(1.7, 0.35, 1, 0, 0.45, 0, '#b0a58a'); b.pane(1, 0.24, 0, 0.1, 0.42, 'z', LIT); }, 0.5);
 }
 
-function buildChurch(b: InkBuilder) {
-  const WALL = '#f6ead2', ROOF = '#b5563c', TRIM = '#fffaf0', STONE = '#d8c39c';
-  b.cyl(2.2, 2.4, 0.34, -0.1, -0.3, 0.1, STONE, { seg: 28 });
-  for (let i = 0; i < 5; i++) b.box(0.9, 0.08, 0.2, 1.3, 0 - i * 0.07, 1 + i * 0.19, '#efe2c4', { ry: 0 });
-  // Nave with buttresses, pointed windows and a steep tiled roof
-  b.box(2.7, 1.05, 1.15, -0.45, 0.04, 0, WALL);
-  b.gable(2.86, 0.95, 1.4, -0.45, 1.09, 0, ROOF);
-  b.box(2.9, 0.06, 0.06, -0.45, 2.02, 0, TRIM, { edges: false });
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 5; i++) {
-      if (i < 4) b.arch(0.24, 0.66, -1.48 + i * 0.56, 0.26, s * 0.585, s > 0 ? 'z' : '-z', { frame: TRIM });
-      b.box(0.11, 0.8, 0.2, -1.76 + i * 0.56, 0.04, s * 0.64, TRIM);
-    }
-    // Aisle lean-to at the chancel end
-    b.box(0.7, 0.62, 0.42, -1.2, 0.04, s * 0.8, WALL); b.box(0.8, 0.05, 0.55, -1.2, 0.68, s * 0.8, ROOF, { rx: s * 0.35 });
-  }
-  b.cyl(0.55, 0.55, 0.95, -1.8, 0.04, 0, WALL, { seg: 10 }); b.cyl(0.02, 0.66, 0.6, -1.8, 0.99, 0, ROOF, { seg: 10 });
-  // West tower: door, rose window, belfry, spire
-  b.box(0.92, 2.3, 0.92, 1.25, 0.04, 0, WALL);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { b.box(0.16, 2.5, 0.16, 1.25 + sx * 0.44, 0.04, sz * 0.44, TRIM); b.cyl(0.01, 0.11, 0.34, 1.25 + sx * 0.44, 2.54, sz * 0.44, ROOF, { seg: 4, ry: Math.PI / 4 }); }
-  for (const y of [1, 1.62, 2.32]) b.box(1.04, 0.07, 1.04, 1.25, y, 0, TRIM);
-  for (const [f, x, z] of [['x', 1.72, 0], ['z', 1.25, 0.47]] as const) {
-    b.arch(0.36, 0.74, x, 0.08, z, f, { frame: TRIM, color: '#d98a4a' });
-    b.arch(0.24, 0.52, x, 1.72, z, f, { frame: TRIM });
-    b.pane(0.24, 0.24, f === 'x' ? x + 0.012 : x, 1.2, f === 'z' ? z + 0.012 : z, f, '#8fd0e0');
-  }
-  b.cyl(0.02, 0.66, 1.65, 1.25, 2.39, 0, '#8a97a0', { seg: 4, ry: Math.PI / 4 });
-  b.box(0.05, 0.44, 0.05, 1.25, 3.98, 0, '#4a443c', { edges: false });
-  b.box(0.26, 0.05, 0.05, 1.25, 4.22, 0, '#4a443c', { edges: false });
-  bush(b, -1.9, 0.05, 1.3, 0.9, 0.3); bush(b, 0.2, 0.05, 1.5, 0.8, 0.6); palm(b, 2.05, 0, -1.1, 0.95, 2);
-}
-
 /** A square masonry tower in black and white bands, 19 m tall in life, inside a small walled station. */
 function buildLighthouse(b: InkBuilder) {
   const WHITE = '#fbf6ea', BLACK = '#33383c', RAIL = '#3f4a4d';
@@ -158,9 +129,16 @@ function buildLighthouse(b: InkBuilder) {
   b.box(0.3, 0.2, 0.02, 1.12, 1.88, -0.95, '#e2824a');
 }
 
+/** The lantern's twin beams, turning slowly over the sea. */
+const NEAR = [0.2, 0, 0] as const, FAR = [15, -0.6, 0] as const;
+function Sweep() {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => { if (ref.current) ref.current.rotation.y = clock.elapsedTime * 0.45; });
+  return <AfterDark><group ref={ref} position-y={4.07}><Beam from={NEAR} to={FAR} width={1.3} start={0.16} /><group rotation-y={Math.PI}><Beam from={NEAR} to={FAR} width={1.3} start={0.16} /></group></group></AfterDark>;
+}
+
 export const SagarNagar = () => <Landmark id="sagar-nagar"><InkModel build={buildSagar} /></Landmark>;
 export const Yarada = () => <Landmark id="yarada"><InkModel build={buildYarada} /></Landmark>;
 export const TennetiPark = () => <Landmark id="tenneti"><InkModel build={buildTenneti} /></Landmark>;
 export const VmrdaPark = () => <Landmark id="vmrda-park"><InkModel build={buildPark} /></Landmark>;
-export const RossHill = () => <Landmark id="ross-hill" turn={-0.35}><InkModel build={buildChurch} /></Landmark>;
-export const DolphinsNose = () => <Landmark id="dolphins-nose" turn={-0.35}><InkModel build={buildLighthouse} /></Landmark>;
+export const DolphinsNose = () => <Landmark id="dolphins-nose" turn={-0.35}><InkModel build={buildLighthouse} /><Sweep /></Landmark>;

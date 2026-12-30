@@ -1,6 +1,6 @@
 import { LIT, UNLIT, type InkBuilder } from '../ink/InkBuilder';
 import type { BuildFn } from '../ink/InkModel';
-import { TINT } from '../ink/materials';
+import { NEON, TINT } from '../ink/materials';
 
 /**
  * Everyday buildings, drawn once and stamped thousands of times. White (`TINT`) parts take
@@ -53,6 +53,7 @@ const shop: BuildFn = (b) => {
   b.box(0.9, 0.025, 0.2, 0, 0.3, 0.42, '#3f8791', { rx: 0.35 });
   flatRoof(b, 0.95, 0.66, 0.78);
   b.box(0.5, 0.2, 0.04, 0, 0.85, 0.28, '#e0a83e');
+  b.pane(0.42, 0.13, 0, 0.885, 0.305, 'z', NEON); b.pane(0.9, 0.05, 0, 0.42, 0.355, 'z', NEON); b.pane(0.6, 0.05, 0.5, 0.42, 0, 'x', NEON);
   panes(b, 0.95, 0.66, 0.05, 0.2, 2, 1); panes(b, 0.95, 0.66, 0.5, 0.16, 3);
 };
 const office: BuildFn = (b) => {

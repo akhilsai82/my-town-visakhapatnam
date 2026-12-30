@@ -8,6 +8,7 @@ import { heightAt } from '../world/geo';
 import { project } from '../world/projection';
 import { siteAt } from '../data/landmarks';
 import { farness, view } from '../world/view';
+import { AfterDark, Beam } from './Glow';
 import { Landmark } from './Landmark';
 
 const [SX, SY, SZ] = siteAt('kailasagiri');
@@ -112,10 +113,13 @@ function Gondolas() {
   return CABINS.map((build, i) => <group key={i} ref={(g) => void (refs.current[i] = g)}><InkModel build={build} /></group>);
 }
 
+const SEARCHLIGHTS = [[[-2.3, 0.3, 0.6], [-3.9, 8, -0.6]], [[2.3, 0.3, 0.6], [3.9, 8, -0.6]]] as const;
+
 export function Kailasagiri() {
   return (
     <Landmark id="kailasagiri" extra={<><InkModel build={buildRopeway} /><Gondolas /></>}>
       <InkModel build={buildTerrace} />
+      <AfterDark>{SEARCHLIGHTS.map(([from, to], i) => <Beam key={i} from={from} to={to} width={0.95} />)}</AfterDark>
     </Landmark>
   );
 }

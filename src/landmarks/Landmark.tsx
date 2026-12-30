@@ -4,7 +4,8 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { PlaneGeometry, type Group } from 'three';
 import { landmarkById, siteAt, type LandmarkId } from '../data/landmarks';
 import { SITES } from '../data/sites';
-import { floodMat } from '../ink/materials';
+import { FloodContext } from '../ink/InkModel';
+import { floodMat, hazeMats, type Flood } from '../ink/materials';
 import { useTown } from '../store';
 import { setSpot } from '../world/spots';
 import { farness, view } from '../world/view';
@@ -15,14 +16,21 @@ import { farness, view } from '../world/view';
  */
 export const sketch = (cx: number, cy: number) => (sx: number, sy: number): readonly [number, number] => [(sx - cx) / 26, (sy - cy) / 18.38];
 
+/** What each place is lit with at night; anything not listed gets ordinary warm lamps. */
+const FLOODS: Record<string, Flood> = {
+  simhachalam: 'gold', kailasagiri: 'white', 'rk-beach': 'warm', port: 'amber', 'steel-plant': 'ember', rushikonda: 'glass', 'it-sez': 'glass',
+  'ross-hill': 'gold', 'dolphins-nose': 'white', bheemili: 'gold', zoo: 'dim', yarada: 'dim', 'sagar-nagar': 'dim', tenneti: 'dim', 'vmrda-park': 'dim', kursura: 'dim', stadium: 'white',
+};
+
 const DISC = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 /** Children stand at a surveyed site and grow or shrink with the zoom, like symbols on a printed map. */
 export function Spot({ site, size, turn = 0, children }: { site: string; size: readonly [number, number]; turn?: number; children: ReactNode }) {
-  const ref = useRef<Group>(null), reach = SITES.find((s) => s.id === site)?.reach ?? 3;
+  const ref = useRef<Group>(null), reach = SITES.find((s) => s.id === site)?.reach ?? 3, flood = FLOODS[site] ?? 'warm', haze = hazeMats[flood];
   useEffect(() => { setSpot(site, ref.current, size[0]); return () => setSpot(site, null, 1); }, [site, size]);
   useFrame(() => ref.current?.scale.setScalar(size[0] + (size[1] - size[0]) * farness(view.zoom)));
   return <group ref={ref} position={siteAt(site)} rotation-y={turn} scale={size[1]}>
-      {children}
+      <FloodContext value={flood}>{children}</FloodContext>
+      {haze && <sprite material={haze} position-y={1.4} scale={reach * 3.2} renderOrder={10} raycast={() => null} />}
       <mesh geometry={DISC} material={floodMat} position-y={0.12} scale={reach * 2.9} renderOrder={4} raycast={() => null} dispose={null} />
     </group>;
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stamp, setStrokeFade } from '../ink/instances';
+import { townGlowMat } from '../ink/materials';
 import { useTown } from '../store';
 import { TOWN, heightAt } from '../world/geo';
 import { Coverage, INFILL_ZOOM, townScale, view } from '../world/view';
@@ -14,7 +15,7 @@ export function Town() {
     const per = new Array<number>(TOWN_MODELS.length).fill(0);
     for (let i = 0; i < TOWN.n; i++) per[TOWN.kind[i]]++;
     return {
-      stamps: TOWN_MODELS.map((m, k) => new Stamp(m, Math.max(1, per[k]), { shadow: !low, strokes: !low })),
+      stamps: TOWN_MODELS.map((m, k) => new Stamp(m, Math.max(1, per[k]), { shadow: !low, strokes: !low, glow: townGlowMat })),
       y: Float32Array.from({ length: TOWN.n }, (_, i) => heightAt(TOWN.x[i], TOWN.z[i])),
       tints: WALLS.map((l) => l.map((c) => new THREE.Color(c))), cover: new Coverage(),
     };

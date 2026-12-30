@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { InkModel } from '../ink/InkModel';
 import { LIT, seeded, type InkBuilder } from '../ink/InkBuilder';
+import { Wake } from '../scene/Wake';
 import { buildShip } from '../scene/vehicleModels';
 import { farness, view } from '../world/view';
 import { Landmark, sketch } from './Landmark';
@@ -125,7 +126,7 @@ function Berthed() {
     g.position.y = 0.05 + Math.sin(clock.elapsedTime * 0.8 + i) * 0.015;
     g.scale.setScalar(BERTHS[i][3] * (0.75 + 0.75 * farness(view.zoom)));
   }));
-  return BERTHS.map(([x, z, turn], i) => <group key={i} ref={(g) => void (refs.current[i] = g)} position={[x, 0, z]} rotation-y={turn}><InkModel build={buildShip} castShadow={false} /></group>);
+  return BERTHS.map(([x, z, turn], i) => <group key={i} ref={(g) => void (refs.current[i] = g)} position={[x, 0, z]} rotation-y={turn}><InkModel build={buildShip} castShadow={false} /><Wake moving={false} /></group>);
 }
 
 export function Port() {

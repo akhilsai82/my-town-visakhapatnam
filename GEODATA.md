@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Coast, roads, railways, water, land use, runways, building positions | [OpenStreetMap](https://www.openstreetmap.org/copyright), via the Overpass API | ODbL 1.0. Keep the "© OpenStreetMap contributors" credit visible. The processed files in `public/geo` are derived from OSM data, so ODbL applies if you share them. |
 | Elevation | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Terrarium format, zoom 12) on AWS Open Data | Open data from several agencies. Check its [attribution list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) before publishing the site. |
+| Live weather (fetched by the browser, not stored) | [Open-Meteo](https://open-meteo.com/) | CC BY 4.0; the free service is for non-commercial use |
 
 No API key is used, and the running site makes no calls to map services. Everything is read from `public/geo`.
 

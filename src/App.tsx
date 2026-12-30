@@ -14,6 +14,7 @@ import { SimpleMap } from './ui/SimpleMap';
 import { TopBar } from './ui/TopBar';
 import { TourCard } from './ui/TourCard';
 import { VehiclePill } from './ui/VehiclePill';
+import { startSky } from './world/weather';
 import { nearestVehicle, nextVehicle } from './world/simulation';
 import { view } from './world/view';
 
@@ -30,6 +31,7 @@ function City() {
   const [gaveUp, setGaveUp] = useState(false);
 
   useEffect(startRouter, []);
+  useEffect(startSky, []);
   // The browser can take the graphics context away. It usually comes back; if not, fall back.
   useEffect(() => {
     if (graphics === 'ok') return;
@@ -43,7 +45,7 @@ function City() {
       // Escape backs out one step: menu first, then the current selection.
       if (e.key === 'Escape') {
         if (s.about) return; // the dialog closes itself
-        if (s.menuOpen) s.setMenu(false);
+        if (s.menuOpen || s.skyOpen) s.setMenu(false);
         else if (s.part !== null) s.setPart(null);
         else if (s.landmark || s.vehicle || s.tour || s.place) s.goHome();
         else if (s.group) s.setGroup(null);
@@ -59,6 +61,7 @@ function City() {
   return (
     <div className={`app relative h-dvh w-full overflow-hidden ${night ? 'night' : ''}`}>
       <div className="absolute inset-0"><CityScene /></div>
+      <div aria-hidden className="nightfall" />
       <Pins />
       <PartMarks />
       <TopBar />

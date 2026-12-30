@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { LANDMARKS, landmarkNo } from '../data/landmarks';
 import { PLACES } from '../data/places';
 import { useTown } from '../store';
-import { MoonIcon, SunIcon } from './icons';
+import { SkyPanel } from './SkyPanel';
+import { CompassIcon, MoonIcon, PinIcon, SunIcon } from './icons';
 
 export function TopBar() {
   const { setAbout, night, menuOpen, landmark, tour, toggleNight, setMenu, selectLandmark, goToPlace, goHome, startTour } = useTown();
@@ -20,19 +21,19 @@ export function TopBar() {
   return (
     <nav className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-wrap items-start justify-between gap-2 p-3 sm:px-[2.05vw] sm:py-[3.8vh]">
       <h1 data-hud className="sheet pill m-0 text-[clamp(15px,1.2vw,31px)]">
-        <span className="font-normal">MY Town</span>
+        <span className="brand font-normal">MY Town</span>
         <span aria-hidden className="-mx-0.5 font-normal">/</span>
         <span className="font-bold uppercase">Visakhapatnam</span>
       </h1>
 
       <div data-hud className="pointer-events-auto flex flex-wrap gap-3 max-sm:gap-2">
         <button type="button" className="sheet pill label" onClick={tour ? goHome : startTour} aria-pressed={!!tour}>
-          <span>{tour ? 'End tour' : <>Explore<span className="hidden sm:inline"> City</span></>}</span>
+          <span className="icon max-sm:hidden"><CompassIcon /></span><span>{tour ? 'End tour' : <>Explore<span className="hidden sm:inline"> City</span></>}</span>
         </button>
 
         <div className="relative">
           <button type="button" className="sheet pill label" aria-expanded={menuOpen} onClick={() => setMenu(!menuOpen)}>
-            Landmarks <svg aria-hidden viewBox="0 0 10 7" className={`w-2.5 fill-current transition-transform ${menuOpen ? 'rotate-180' : ''}`}><path d="M0 0h10L5 7z" /></svg>
+            <span className="icon max-sm:hidden"><PinIcon /></span>Landmarks <svg aria-hidden viewBox="0 0 10 7" className={`w-2.5 fill-current transition-transform ${menuOpen ? 'rotate-180' : ''}`}><path d="M0 0h10L5 7z" /></svg>
           </button>
           {menuOpen && (
             <div className="sheet absolute right-0 mt-2 w-80 max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl max-sm:right-auto max-sm:-left-24">
@@ -68,6 +69,8 @@ export function TopBar() {
           )}
         </div>
 
+        <SkyPanel />
+
         <button type="button" className="sheet pill label max-sm:hidden" onClick={() => setAbout(true)}>About</button>
 
         <button
@@ -76,11 +79,11 @@ export function TopBar() {
           onClick={toggleNight}
           aria-label={night ? 'Switch to day' : 'Switch to night'}
         >
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-0.5">
             {/* Phones only have room for the active mode */}
-            <span className={`inline-flex items-center gap-1.5 ${night ? 'opacity-60 max-sm:hidden' : ''}`}><span className="text-[#e8a33a]"><SunIcon /></span> Day</span>
+            <span className={`inline-flex items-center gap-1.5 ${night ? 'mode max-sm:hidden' : 'mode mode-on'}`}><span className="sun"><SunIcon /></span> Day</span>
             <span aria-hidden className="font-normal opacity-60 max-sm:hidden">/</span>
-            <span className={`inline-flex items-center gap-1.5 ${night ? 'text-[#a9c9e8]' : 'text-[#3f7396] max-sm:hidden'}`}><MoonIcon /> Night</span>
+            <span className={`inline-flex items-center gap-1.5 ${night ? 'mode mode-on' : 'mode max-sm:hidden'}`}><MoonIcon /> Night</span>
           </span>
         </button>
       </div>

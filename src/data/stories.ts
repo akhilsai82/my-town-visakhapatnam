@@ -15,12 +15,12 @@ export interface Story {
 }
 
 export const GROUPS = {
-  heritage: { name: 'Heritage', color: '#b8563b' }, nature: { name: 'Parks and hills', color: '#6f9444' }, beach: { name: 'Beaches', color: '#dba53f' },
+  heritage: { name: 'Heritage', color: '#b8563b' }, nature: { name: 'Parks and hills', color: '#6f9444' }, sport: { name: 'Sport', color: '#c26a8a' }, beach: { name: 'Beaches', color: '#dba53f' },
   transport: { name: 'Transport', color: '#3f86a0' }, learning: { name: 'Learning', color: '#7d6aa8' }, trade: { name: 'Industry and trade', color: '#6b655c' },
 } as const;
 export type Group = keyof typeof GROUPS;
 export const GROUP_OF: Record<LandmarkId, Group> = {
-  rushikonda: 'beach', zoo: 'nature', 'sagar-nagar': 'beach', tenneti: 'nature', kailasagiri: 'nature', simhachalam: 'heritage', station: 'transport', jagadamba: 'trade', 'vmrda-park': 'nature', 'rk-beach': 'heritage',
+  rushikonda: 'beach', zoo: 'nature', 'sagar-nagar': 'beach', tenneti: 'nature', kailasagiri: 'nature', simhachalam: 'heritage', station: 'transport', jagadamba: 'trade', 'vmrda-park': 'nature', 'rk-beach': 'beach', stadium: 'sport',
   port: 'transport', 'ross-hill': 'heritage', 'dolphins-nose': 'heritage', 'steel-plant': 'trade', 'andhra-univ': 'learning', airport: 'transport', gitam: 'learning', yarada: 'beach', bheemili: 'heritage',
 };
 
@@ -73,10 +73,16 @@ export const STORIES: Record<LandmarkId, Story> = {
     parts: [{ name: 'Fountain column', note: 'The eight paths of the park all meet here.', at: [0, 2.8, 0] }, { name: 'Skating rink', note: 'Beside the sea road.', at: [3.15, 0.4, -2.07] }, { name: 'Café', note: 'Tucked under the trees on the landward side.', at: [-2.1, 1, 3.26] }],
   },
   'rk-beach': {
-    shot: [0.28, 34],
-    years: [['1917–23', 'Hawa Mahal is built for Maharaja Ram Chandra Dev IV of Jeypore as a seaside summer palace.'], ['18 December 1969', 'The submarine INS Kursura is commissioned.'], ['27 February 2001', 'Kursura is decommissioned.'], ['August 2002', 'She is hauled up the sand and opened as a museum.']],
-    parts: [{ name: 'Arcades', note: 'Pointed arches on both floors, cut from local khondalite stone.', at: [-1.4, 2.4, 0.8] }, { name: 'Central bay', note: 'The balcony over the main door faces the sea.', at: [0, 3.9, 0] }, { name: 'End pavilion', note: 'One closes each side of the symmetrical front.', at: [2.6, 2.9, 0] }, { name: 'INS Kursura', note: 'A real submarine, 91 metres long, that you can walk through.', at: [0, 3.1, -0.3], site: 'kursura' }],
-    sources: [['Wikipedia: Hawa Mahal, Visakhapatnam', wiki('Hawa_Mahal,_Visakhapatnam')], ['Indian Navy: Submarine Museum', 'https://indiannavy.nic.in/node/1077'], ['Wikipedia: INS Kursura', wiki('INS_Kursura')]],
+    shot: [0.35, 36],
+    years: [['1984', 'Kali Temple is built beside the beach, by the date local guides give.'], ['10 December 1996', 'The Victory at Sea memorial opens, for the sailors of the 1971 war.'], ['August 2002', 'INS Kursura, decommissioned the year before, opens as a museum.'], ['December 2017', 'The Navy’s TU-142 patrol aircraft becomes a museum too.']],
+    parts: [{ name: 'Kali Temple', note: 'Bengali style, with nine pinnacles.', at: [-2.4, 3.2, -2.95] }, { name: 'Matsyadarshini', note: 'The seafront aquarium.', at: [1.7, 1.3, -3.05] }, { name: 'The sands', note: 'Snack carts, boats and volleyball, all drawn from imagination.', at: [0.3, 0.6, 0.9] }, { name: 'INS Kursura', note: 'A real submarine, 91 metres long, that you can walk through.', at: [1, 3.1, 1.4], site: 'kursura' }, { name: 'TU-142 aircraft', note: 'Flew 29 years for the Navy without an accident.', at: [-0.3, 2, -5], site: 'kursura' }, { name: 'Victory at Sea', note: 'The 1971 war memorial, shown in simplified form.', at: [0, 2.9, 0], site: 'victory' }],
+    sources: [['Wikipedia: RK Beach', wiki('RK_Beach')], ['Wikipedia: Kali Temple', wiki('Kali_Temple,_Visakhapatnam')], ['Wikipedia: Victory at Sea Memorial', wiki('Victory_at_Sea_Memorial')], ['Indian Navy: Submarine Museum', 'https://indiannavy.nic.in/node/1077'], ['Indian Navy: TU-142M museum', 'https://indiannavy.nic.in/node/17496']],
+  },
+  stadium: {
+    shot: [0.4, 42],
+    years: [['2003', 'The ground opens.'], ['5 April 2005', 'M. S. Dhoni makes 148 against Pakistan here, his first one-day hundred.'], ['September 2009', 'It is renamed after Dr. Y. S. Rajasekhara Reddy.'], ['November 2016', 'India and England play its first Test match.']],
+    parts: [{ name: 'The pitch', note: 'Twenty-two yards, with a game under way.', at: [0, 0.4, 0] }, { name: 'Covered stands', note: 'The round plan is mapped; the roofs are an illustration.', at: [0, 2.4, -3.7] }, { name: 'Floodlights', note: 'Lit after dark, for day–night matches.', at: [3.1, 4.9, 3.2] }],
+    sources: [['Wikipedia: ACA–VDCA Cricket Stadium', wiki('ACA–VDCA_Cricket_Stadium')], ['ESPNcricinfo: ground page', 'https://www.espncricinfo.com/ci/content/ground/58547.html']],
   },
   port: {
     shot: [1.0, 34],
@@ -87,7 +93,7 @@ export const STORIES: Record<LandmarkId, Story> = {
   'ross-hill': {
     shot: [0.4, 34],
     years: [['1864', 'Monsieur Ross, a judge, builds a house on the hilltop.'], ['1866–67', 'The house becomes a chapel. Sources differ on the exact year.'], ['1942', 'By local tradition, the bishop vows a yearly procession to the hill after an air raid on the town.']],
-    parts: [{ name: 'Bell tower', note: 'Belfry, corner pinnacles and a slate-grey spire.', at: [1.25, 4.3, 0] }, { name: 'Nave', note: 'Pointed windows between the buttresses.', at: [-0.45, 2.2, 0] }, { name: 'Steps', note: 'The last climb to the door.', at: [1.3, 0.2, 1.4] }],
+    parts: [{ name: 'Bell tower', note: 'Belfry, corner pinnacles and a slate-grey spire.', at: [0.93, 7.4, -0.12] }, { name: 'Church', note: 'White walls and pointed windows, on the flat crown of the hill.', at: [-0.4, 5.7, -0.12] }, { name: 'Pilgrims’ steps', note: 'Straight up the south face. The road winds round the hill instead.', at: [0.55, 2.4, 1.8] }],
     sources: [['Yo! Vizag: the legend of Ross Hill', 'https://yovizag.com/the-legend-of-the-historical-ross-hill-in-vizag'], ['Deccan Chronicle: Mary Matha feast', 'https://www.deccanchronicle.com/southern-states/andhra-pradesh/ap-thousands-throng-ross-hill-church-for-annual-mary-matha-feast-1845201']],
   },
   'dolphins-nose': {

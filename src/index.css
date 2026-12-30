@@ -19,11 +19,11 @@
 }
 /* Set on the app wrapper by the day / night toggle */
 .night {
-  --ink: #f3ead6;
-  --soft: #b9b8c4;
-  --paper: #1b2336;
-  --line: #46506b;
-  --well: #2a3450;
+  --ink: #f4f5fa;
+  --soft: #a3adc2;
+  --paper: #222a40f2;
+  --line: #48536f;
+  --well: #35405c;
   --accent: #ffc56b;
 }
 
@@ -51,6 +51,19 @@ canvas {
     box-shadow: 0 4px 12px #3a2f2726, 0 1px 3px #3a2f271f;
     transition: background-color 0.5s, border-color 0.5s, color 0.5s;
   }
+  .night .sheet { box-shadow: inset 0 0 0 1.5px var(--line), 0 6px 20px #0a0c1c80; }
+  .night .brand { color: #9fb6d6; }
+  .night .icon { color: var(--soft); }
+  /* Dusk gathers around the edges of the map: indigo first, then near-black in the corners */
+  .nightfall {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2.6s ease-in-out;
+    background: radial-gradient(ellipse 78% 82% at 50% 50%, #0000 48%, #231b4a66 76%, #0e1428d9 112%);
+  }
+  .night .nightfall { opacity: 1; }
   .label {
     font-size: clamp(14px, 1vw, 26px);
     font-weight: 500;
@@ -77,8 +90,21 @@ canvas {
   button.pill[aria-expanded='true'] {
     background: var(--well);
   }
-  .day-night { background: #e9f1f3; }
-  .night .day-night { background: var(--paper); }
+  /* The slider's track is the day itself: night, sunrise, daylight, sunset, night */
+  .sky-range {
+    appearance: none;
+    height: 14px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #232a4d calc(var(--rise) - 5%), #f0a06c var(--rise), #a9d8e2 calc(var(--rise) + 9%), #a9d8e2 calc(var(--set) - 9%), #ee8a58 var(--set), #232a4d calc(var(--set) + 5%));
+  }
+  .sky-range::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 99px; background: #fff8e2; border: 3px solid #e8a33a; box-shadow: 0 1px 4px #0006; cursor: grab; }
+  .sky-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 99px; background: #fff8e2; border: 3px solid #e8a33a; cursor: grab; }
+  .day-night { padding: 0 5px; }
+  .mode { height: calc(clamp(42px, 2.6vw, 60px) - 10px); padding: 0 0.85em; border-radius: 99px; color: var(--soft); }
+  .mode-on { background: var(--well); color: var(--ink); }
+  .night .mode-on { box-shadow: inset 0 0 0 1.5px #5b6785; }
+  .mode-on .sun { color: #e8a33a; }
+  @media (max-width: 639px) { .mode { height: 30px; } }
 
   /* Numbered teardrop markers. The tip of the drop is the anchor used by <PinProjector>. */
   .pin {
@@ -189,8 +215,15 @@ canvas {
   .feature-sea { color: #eaf6f4; font-size: clamp(18px, 1.9vw, 36px); letter-spacing: 0.12em; }
   .feature-hill { color: #f4f3df; font-size: clamp(11px, 0.85vw, 16px); letter-spacing: 0.04em; text-shadow: 0 0 3px #3f5a34, 0 0 6px #3f5a34; }
   .night .place { color: #f1e8d2; text-shadow: 0 0 2px #101626, 0 0 4px #101626, 0 0 7px #101626; }
-  .night .pin-name { background: #1b2336f0; color: #f6eeda; }
-  .night .feature-sea { color: #a9c6d8; }
+  /* No boxes behind names after dark, so they never cover the lights */
+  .night .pin-name { background: none; box-shadow: none; color: #fff; text-shadow: 0 0 2px #0c1022, 0 0 4px #0c1022, 0 0 7px #0c1022, 0 1px 10px #0c1022; }
+  .night .pin svg { fill: #2a334b; stroke: #f4f5fa; stroke-width: 3; filter: drop-shadow(0 2px 4px #0008); }
+  .night .pin-no { color: #fff; }
+  .night :is(.pin-open, .pin-selected) svg { fill: #ffc56b; }
+  .night :is(.pin-open, .pin-selected) .pin-no { color: #232a3f; }
+  .night .part-dot { background: #2a334b; color: #fff; border-color: #f4f5fa; }
+  .night .part-name { background: #222a40f2; color: #fff; }
+  .night .feature-sea { color: #7fa0c4; }
 
   /* National Highway 16 shields */
   .shield { width: clamp(18px, 1.25vw, 28px); display: grid; place-items: center; color: #2b241c; font-size: clamp(9px, 0.7vw, 15px); font-weight: 700; }

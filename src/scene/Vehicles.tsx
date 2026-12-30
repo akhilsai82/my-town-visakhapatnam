@@ -8,6 +8,7 @@ import { useTown } from '../store';
 import { heightAt } from '../world/geo';
 import { farness, roadScale, view } from '../world/view';
 import { along, convoys, drivers, ships, stepSimulation, trainScale, vehicleById, type Vehicle } from '../world/simulation';
+import { Wake } from './Wake';
 import { buildAuto, buildBike, buildBoat, buildBus, buildCar, buildCoach, buildLoco, buildRedCoach, buildShip, buildWagon } from './vehicleModels';
 
 const ROAD = { auto: 0.44, car: 0.38, bus: 0.36, bike: 0.42 } as const;
@@ -109,6 +110,7 @@ function Fleet() {
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       <InkModel build={s.label.startsWith('Fishing') ? buildBoat : buildShip} castShadow={false} />
+      <Wake k={s.label.startsWith('Fishing') ? 0.32 : 1} />
     </group>
   ));
 }

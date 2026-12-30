@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EDGES, RAIL_MAIN, RAIL_SIDE, RIVERS, RUNWAYS, STREETS, TAXIWAYS, heightAt, seaAt, type P2 } from '../world/geo';
+import { nightUniform } from '../ink/materials';
+import { sky } from '../world/sky';
 import { roadScale, view } from '../world/view';
 
 /** Half-widths at natural size, by class: highway, primary, secondary, tertiary. */
@@ -10,13 +12,17 @@ export const ROAD_HALF = [0.36, 0.3, 0.25, 0.18] as const;
 /**
  * A line draped over the terrain. Each vertex stores the sideways direction, so the
  * vertex shader can widen the line as you zoom out without rebuilding anything.
+ * Long stretches are only cut up where the ground under them actually rises or dips.
  */
 function ribbons(lines: { line: readonly P2[]; half: number }[], step = 1.2) {
   const pos: number[] = [], side: number[] = [], data: number[] = [], idx: number[] = [];
   for (const { line, half } of lines) {
     const pts: P2[] = [];
     line.forEach((p, i) => {
-      if (i) { const q = line[i - 1], n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / step); for (let k = 1; k < n; k++) pts.push([q[0] + ((p[0] - q[0]) * k) / n, q[1] + ((p[1] - q[1]) * k) / n]); }
+      if (i) { const q = line[i - 1], n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / step), cuts: P2[] = [], h0 = heightAt(q[0], q[1]), rise = heightAt(p[0], p[1]) - h0;
+        let rough = false;
+        for (let k = 1; k < n; k++) { const c: P2 = [q[0] + ((p[0] - q[0]) * k) / n, q[1] + ((p[1] - q[1]) * k) / n]; cuts.push(c); rough ||= Math.abs(heightAt(c[0], c[1]) - h0 - (rise * k) / n) > 0.02; }
+        if (rough) pts.push(...cuts); }
       if (!i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 1e-3) pts.push(p);
     });
     if (pts.length < 2) continue;
@@ -43,17 +49,20 @@ function ribbons(lines: { line: readonly P2[]; half: number }[], step = 1.2) {
 }
 
 const uScale = { value: 1 }, uZoom = { value: 6 };
-interface Look { color: string; /** Extra half-width in pixels, for ink edges. */ edge?: number; /** GLSL that may adjust `diffuseColor`. */ paint?: string; opacity?: number; scale?: boolean; bias?: number }
-function ribbonMaterial({ color, edge = 0, paint = '', opacity = 1, scale = true, bias = 1.5 }: Look) {
+interface Look { color: string; /** Extra half-width in pixels, for ink edges. */ edge?: number; /** Nothing to see below this zoom, so it is not drawn at all. */ from?: number; /** GLSL that may adjust `diffuseColor`. */ paint?: string; /** Multiplies the colour after dark: pale paper roads become asphalt. */ dark?: string; opacity?: number; scale?: boolean; bias?: number }
+function ribbonMaterial({ color, edge = 0, paint = '', opacity = 1, scale = true, bias = 1.5, dark = '.3, .3, .36' }: Look) {
+  paint += `\ndiffuseColor.rgb *= mix(vec3(1.), vec3(${dark}), uNight);`;
+  // Rain darkens the surface and leaves a broken sheen of sky on it
+  paint += `\ndiffuseColor.rgb = mix(diffuseColor.rgb * (1. - .42 * uWet), uSky, uWet * .42 * smoothstep(.1, .9, sin(vData.y * 2.3) * sin(vData.y * .71 + 2.) + .35 - abs(vData.z) * .4));`;
   const m = new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, depthWrite: false, transparent: opacity < 1, opacity });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uScale: scale ? uScale : { value: 1 }, uZoom });
+    Object.assign(s.uniforms, { uScale: scale ? uScale : { value: 1 }, uZoom, uNight: nightUniform, uWet: sky.uWet, uSky: sky.uSky });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aSide; attribute vec3 aData; uniform float uScale, uZoom; varying vec3 vData;')
       .replace('#include <begin_vertex>', `vec3 transformed = position; transformed.xz += aSide * (aData.x * uScale + ${edge.toFixed(2)} / uZoom); vData = vec3(aData.x * uScale, aData.y, aData.z);`)
       // Lift towards the camera, so a road hugging a slope is never swallowed by it
       .replace('#include <project_vertex>', `#include <project_vertex>\ngl_Position.z -= ${(bias * 0.002).toFixed(5)} * gl_Position.w;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vData; uniform float uZoom;').replace('#include <color_fragment>', `#include <color_fragment>\n${paint}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vData; uniform float uZoom, uNight, uWet; uniform vec3 uSky;').replace('#include <color_fragment>', `#include <color_fragment>\n${paint}`);
   };
   m.customProgramCacheKey = () => `ribbon${edge}${paint}${scale}${bias}`;
   return m;
@@ -74,18 +83,18 @@ export function Roads() {
     const runway = ribbons(flatten(RUNWAYS, 0.32), 3), taxi = ribbons(flatten(TAXIWAYS, 0.13), 2);
     const INK = '#5c5648';
     return ([
-      [river, { color: '#5b93a3', edge: 1 }], [river, { color: '#9fcfd6' }],
-      [street, { color: '#b9ad92', edge: 0.4, paint: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .375, .29), smoothstep(16., 40., uZoom));' }],
-      [street, { color: '#fbf1dc', edge: -0.55, paint: 'if (uZoom < 15.) discard;' }],
+      [river, { color: '#5b93a3', edge: 1 }], [river, { color: '#9fcfd6', dark: '.3, .42, .6' }],
+      [street, { color: '#b9ad92', edge: 0.4, paint: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .375, .29), smoothstep(16., 40., uZoom));', dark: '.2, .2, .24' }],
+      [street, { color: '#fbf1dc', edge: -0.55, from: 15 }],
       [taxi, { color: '#c9c6bb', scale: false }],
       [runway, { color: INK, edge: 1, scale: false }],
       [runway, { color: '#a9aaa4', scale: false, paint: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95), step(fract(vData.y * .8), .5) * step(abs(vData.z), .07));' }],
       [sidings, { color: '#8b8272', edge: 0.3 }],
-      [road, { color: INK, edge: 1.15 }], [road, { color: '#fffaf0', paint: DASH }],
+      [road, { color: INK, edge: 1.15 }], [road, { color: '#fffaf0', paint: DASH, dark: '.2, .19, .225' }],
       [main, { color: INK, edge: 0.9 }], [main, { color: '#dccfb6', paint: SLEEPERS }],
-    ] as [THREE.BufferGeometry, Look][]).map(([geo, look]) => ({ geo, mat: ribbonMaterial(look) }));
+    ] as [THREE.BufferGeometry, Look][]).map(([geo, look]) => ({ geo, mat: ribbonMaterial(look), from: look.from ?? 0 }));
   }, []);
-  useFrame(() => { uScale.value = roadScale(view.zoom); uZoom.value = view.zoom; });
+  useFrame(() => { uScale.value = roadScale(view.zoom); uZoom.value = view.zoom; for (const l of layers) l.mat.visible = view.zoom >= l.from; });
   return (
     <group dispose={null}>
       {layers.map(({ geo, mat }, i) => <mesh key={i} geometry={geo} material={mat} renderOrder={-15 + i} receiveShadow frustumCulled={false} raycast={() => null} />)}

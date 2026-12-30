@@ -39,6 +39,17 @@ const DATA = [
       'North of the city, software campuses climbed the red hills behind Rushikonda. The beach below earned Blue Flag certification in 2020, so this may be the only tech district in the state where people keep a surfboard near the office.',
   },
   {
+    id: 'stadium',
+    label: 'ACA–VDCA Cricket\nStadium',
+    side: 'left',
+    telugu: 'ఏసీఏ–వీడీసీఏ క్రికెట్ స్టేడియం',
+    category: 'Sport',
+    focus: 1.6,
+    size: [0.28, 1], pin: [-5, 0.6],
+    history:
+      'Vizag’s international cricket ground opened in 2003 at Madhurawada, with hills on the skyline. Its full name is the Dr. Y. S. Rajasekhara Reddy ACA–VDCA Cricket Stadium. Published capacities range from 25,000 to 27,500.',
+  },
+  {
     id: 'zoo',
     label: 'Indira Gandhi\nZoological Park',
     side: 'below',
@@ -128,14 +139,14 @@ const DATA = [
   },
   {
     id: 'rk-beach',
-    label: 'Hawa Mahal & RK Beach',
+    label: 'RK Beach',
     side: 'right',
-    telugu: 'హవా మహల్ & ఆర్కే బీచ్',
-    category: 'Beach / Heritage',
-    focus: 3.4,
-    size: [0.54, 1.4], pin: [3, 2.6],
+    telugu: 'ఆర్కే బీచ్',
+    category: 'Beach',
+    focus: 1.8,
+    size: [0.42, 1.05], pin: [4, 0.9],
     history:
-      'Hawa Mahal is the seafront palace of the Jeypore royal family, built between 1917 and 1923. On the sand nearby rests INS Kursura, a Soviet-built submarine commissioned in 1969 and opened as a museum in 2002.',
+      'Vizag’s best-loved beach takes its name from the Ramakrishna Mission ashram beside it. The evening crowd strolls between Kali Temple and the aquarium, and a kilometre up Beach Road a real submarine and a naval aircraft stand open as museums.',
   },
   {
     id: 'port',
@@ -154,8 +165,8 @@ const DATA = [
     side: 'right',
     telugu: 'రాస్ హిల్ చర్చి',
     category: 'Heritage',
-    focus: 2.8,
-    size: [0.57, 1.75], pin: [-2, 1.4],
+    focus: 1.9,
+    size: [0.5, 1.6], pin: [-4.2, 0.8],
     history:
       'The hill takes its name from Monsieur Ross, who built a house on top in 1864. It later became a chapel dedicated to Mother Mary. A mosque and a Venkateswara temple stand on the hills beside it, all three watching over the harbour.',
   },

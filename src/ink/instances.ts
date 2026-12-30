@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { InkBuilder } from './InkBuilder';
 import type { BuildFn } from './InkModel';
-import { INK, glowMat, nightUniform, toonInstancedMat, toonTownMat } from './materials';
+import { INK, nightUniform, glowMat, toonInstancedMat, toonTownMat } from './materials';
 
 /** 1px ink strokes for instanced models. */
 const strokeMat = new THREE.ShaderMaterial({
@@ -26,7 +26,7 @@ export class Stamp {
   private readonly c: Float32Array;
   count = 0;
 
-  constructor(build: BuildFn, readonly capacity: number, o: { shadow?: boolean; strokes?: boolean } = {}) {
+  constructor(build: BuildFn, readonly capacity: number, o: { shadow?: boolean; strokes?: boolean; glow?: THREE.Material } = {}) {
     const b = new InkBuilder();
     build(b);
     const baked = b.bake();
@@ -36,7 +36,7 @@ export class Stamp {
     this.solid.receiveShadow = true;
     this.group.add(this.solid);
     if (baked.glow) {
-      this.glow = new THREE.InstancedMesh(baked.glow, glowMat, capacity);
+      this.glow = new THREE.InstancedMesh(baked.glow, o.glow ?? glowMat, capacity);
       this.glow.instanceMatrix = this.solid.instanceMatrix;
       this.glow.raycast = () => {};
       this.group.add(this.glow);

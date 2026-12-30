@@ -15,9 +15,9 @@ import { partPoint } from '../world/spots';
 const DISTANCE = 480; // irrelevant to scale in an orthographic view; just clears the scene
 const POLAR = THREE.MathUtils.degToRad(90 - 56); // 56° above the horizon
 const SQUASH = Math.cos(POLAR); // how much north–south distance shortens on screen
-/** What the overview frames, in world units: Rushikonda's hills down to the steel plant. */
-const HOME = { x: -34, z: 5, w: 298, h: 218 };
-const MAX_ZOOM = 95;
+/** What the overview frames, in world units: the cricket ground's hills down to the steel plant. */
+const HOME = { x: -34, z: -9, w: 312, h: 228 };
+const MAX_ZOOM = 150;
 const PANEL_WIDTH = 432;
 
 /** Fill the window with map, cropping like `background-size: cover`. */
@@ -79,8 +79,8 @@ export function CameraRig() {
     const id = landmark ?? (stop === undefined ? null : TOUR[stop]);
     if (id) {
       const l = landmarkById(id), { shot: [az, rise], parts } = STORIES[id], freeW = wide && landmark ? w - PANEL_WIDTH : w, freeH = wide ? h : h * (landmark ? 0.45 : 0.8);
-      const zoom = Math.min(MAX_ZOOM * 0.9, Math.min(freeW, freeH * 1.25) / (l.focus * (landmark ? 2.5 : 3.4))), p = new THREE.Vector3();
-      if (landmark && part !== null && parts[part] && partPoint(id, parts[part], p, true)) fly(p.x, p.y - 0.1, p.z, Math.min(MAX_ZOOM, zoom * (parts[part].site ? 1 : 1.55)), az + (part % 2 ? -0.22 : 0.22), polarFor(rise - 3));
+      const zoom = Math.min(l.focus < 2 ? 128 : 85, Math.min(freeW, freeH * 1.25) / (l.focus * (landmark ? 2.5 : 3.4))), p = new THREE.Vector3();
+      if (landmark && part !== null && parts[part] && partPoint(id, parts[part], p, true)) fly(p.x, p.y - 0.1, p.z, Math.min(l.focus < 2 ? 140 : 95, zoom * (parts[part].site ? 1 : 1.55)), az + (part % 2 ? -0.22 : 0.22), polarFor(rise - 3));
       else {
         // One composition per chapter: the portrait, a walk round the side, a higher look at the parts, then the setting
         const [dz, da, dr] = !landmark ? [1, 0, 4] : { intro: [1, 0, 0], years: [1.18, -0.55, -3], look: [1.05, 0.4, 5], place: [0.3, -az, 56 - rise] }[chapter];
